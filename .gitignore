@@ -8,6 +8,8 @@ x86/
 publish/
 artifacts/
 out/
+dist/
+.cache/
 
 # Launcher packaging
 src/Launcher/mod/

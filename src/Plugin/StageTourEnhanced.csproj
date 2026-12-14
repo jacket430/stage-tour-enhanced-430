@@ -3,7 +3,6 @@
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\STAGE TOUR</GameDir>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>StageTourEnhanced</AssemblyName>
-    <Version>0.7.2</Version>
     <RootNamespace>StageTourEnhanced</RootNamespace>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -12,6 +11,7 @@
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <NoWarn>CS1701;CS1702;MSB3277;CS0436</NoWarn>
+    <DeployToGame Condition="'$(DeployToGame)' == ''">true</DeployToGame>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Audio/Calib/*.ogg" LogicalName="calib.%(Filename).ogg" />
@@ -21,9 +21,10 @@
     <Compile Include="../Charts/*.cs" />
     <Reference Include="$(GameDir)/dotnet/*.dll" Exclude="$(GameDir)/dotnet/Microsoft.DiaSymReader.Native.amd64.dll;$(GameDir)/dotnet/clretwrc.dll;$(GameDir)/dotnet/clrjit.dll;$(GameDir)/dotnet/coreclr.dll;$(GameDir)/dotnet/dbgshim.dll;$(GameDir)/dotnet/hostpolicy.dll;$(GameDir)/dotnet/mscordaccore*.dll;$(GameDir)/dotnet/mscordbi.dll;$(GameDir)/dotnet/mscorrc.dll;$(GameDir)/dotnet/msquic.dll;$(GameDir)/dotnet/System.IO.Compression.Native.dll" Private="false" />
     <Reference Include="$(GameDir)/BepInEx/core/BepInEx.Core.dll;$(GameDir)/BepInEx/core/BepInEx.Unity.IL2CPP.dll;$(GameDir)/BepInEx/core/BepInEx.Unity.Common.dll;$(GameDir)/BepInEx/core/0Harmony.dll;$(GameDir)/BepInEx/core/Il2CppInterop.Runtime.dll;$(GameDir)/BepInEx/core/Il2CppInterop.Common.dll" Private="false" />
-    <Reference Include="$(GameDir)/BepInEx/interop/*.dll" Private="false" />
+    <!-- Sentry ships its own System.Text.Json interop copy; it duplicates Il2CppSystem.Text.Json's types. -->
+    <Reference Include="$(GameDir)/BepInEx/interop/*.dll" Exclude="$(GameDir)/BepInEx/interop/Sentry.System.Text.Json.dll" Private="false" />
   </ItemGroup>
-  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT' And Exists('$(GameDir)/BepInEx/plugins')">
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true' And '$(OS)' == 'Windows_NT' And Exists('$(GameDir)/BepInEx/plugins')">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)/BepInEx/plugins/StageTourEnhanced" />
   </Target>
 </Project>

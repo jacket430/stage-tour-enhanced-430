@@ -13,10 +13,6 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Stage Tour Enhanced Launcher")]
-[assembly: AssemblyProduct("Stage Tour Enhanced")]
-[assembly: AssemblyVersion("0.5.0.0")]
-
 namespace StageTourEnhanced.Launcher
 {
     static class Program

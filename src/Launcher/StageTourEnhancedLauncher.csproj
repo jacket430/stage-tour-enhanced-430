@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>StageTourEnhancedLauncher</AssemblyName>
+    <RootNamespace>StageTourEnhanced.Launcher</RootNamespace>
+    <AssemblyTitle>Stage Tour Enhanced Launcher</AssemblyTitle>
+    <Product>Stage Tour Enhanced</Product>
+    <Company>Stage Tour Enhanced</Company>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Charts/ConPackage.cs" Link="Charts/ConPackage.cs" />
+    <Compile Include="../Charts/Dta.cs" Link="Charts/Dta.cs" />
+    <Compile Include="../Charts/RbSong.cs" Link="Charts/RbSong.cs" />
+    <Compile Include="../Charts/XboxImage.cs" Link="Charts/XboxImage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="fonts/BebasNeue-Regular.ttf" LogicalName="BebasNeue-Regular.ttf" />
+    <EmbeddedResource Include="fonts/Saira-Regular.ttf" LogicalName="Saira-Regular.ttf" />
+    <EmbeddedResource Include="fonts/Saira-SemiBold.ttf" LogicalName="Saira-SemiBold.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

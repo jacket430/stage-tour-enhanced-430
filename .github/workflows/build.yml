@@ -1,0 +1,49 @@
+name: build
+
+# Runs on the self-hosted Windows runner because the plugin needs the game's generated
+# BepInEx interop assemblies. Do not add a pull_request trigger: on a public repository,
+# that trigger would execute fork code on the runner's machine.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [self-hosted, Windows, X64, stage-tour]
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          dotnet --version
+          dotnet --list-sdks
+
+      - name: Build and package
+        shell: pwsh
+        env:
+          # Optional repository variable (Settings > Variables > Actions).
+          STAGE_TOUR_DIR: ${{ vars.STAGE_TOUR_DIR }}
+        run: .\scripts\build-release.ps1 -OutputDir dist
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-package
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error

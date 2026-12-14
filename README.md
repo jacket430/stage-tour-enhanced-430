@@ -44,8 +44,12 @@ Not yet supported: harmonies on custom songs, encrypted (official) Rock Band DLC
 
 ## Building
 
-- Mod: `dotnet build src/Plugin -c Release` (needs the mod installed and the game launched once, so `BepInEx/interop` exists).
-- Launcher: `src/Launcher/build.sh` (Mono `mcs` with the .NET Framework 4.8 reference assemblies).
+- Everything, packaged as a release: `pwsh scripts/build-release.ps1` (needs the .NET SDK 8+, Stage Tour installed, and BepInEx interop generated once).
+- Mod only: `dotnet build src/Plugin -c Release`
+- Launcher only: `dotnet build src/Launcher -c Release`
+- Releases: push a `vX.Y.Z` tag; GitHub Actions builds and publishes it from a self-hosted runner.
+
+See [docs/BUILDING.md](docs/BUILDING.md) for the reference setup, versioning and runner registration.
 
 ## Notes
 

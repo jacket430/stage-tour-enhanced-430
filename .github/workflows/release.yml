@@ -1,0 +1,122 @@
+name: release
+
+# Builds the plugin and launcher on the self-hosted Windows runner, then publishes the
+# release zip. The plugin needs the game's generated BepInEx interop assemblies, so this
+# cannot run on a GitHub-hosted runner.
+#
+# Release flow:
+#   pwsh scripts/set-version.ps1 0.7.3
+#   git commit -am "v0.7.3"
+#   git tag v0.7.3
+#   git push origin main v0.7.3
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and publish (for example v0.7.3)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: [self-hosted, Windows, X64, stage-tour]
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and validate version
+        shell: pwsh
+        env:
+          RELEASE_TAG_INPUT: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:RELEASE_TAG_INPUT
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$') {
+            throw "Tag '$tag' is not vX.Y.Z or vX.Y.Z-suffix."
+          }
+          $version = $Matches[1]
+          $props = Get-Content Directory.Build.props -Raw
+          $source = [regex]::Match($props, '<Version>\s*([^<]+?)\s*</Version>').Groups[1].Value
+          $plugin = Get-Content src/Plugin/Plugin.cs -Raw
+          $pluginVersion = [regex]::Match($plugin, 'VERSION\s*=\s*"([^"]+)"').Groups[1].Value
+          if ($source -ne $version) {
+            throw "Directory.Build.props says $source, but the tag is $tag. Run scripts/set-version.ps1 $version, commit, then re-tag."
+          }
+          if ($pluginVersion -ne $version) {
+            throw "Plugin.cs says $pluginVersion, but the tag is $tag. Run scripts/set-version.ps1 $version, commit, then re-tag."
+          }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, "RELEASE_VERSION=$version`n")
+          [IO.File]::AppendAllText($env:GITHUB_ENV, "RELEASE_TAG=$tag`n")
+          Write-Host "Releasing $tag (version $version)"
+
+      - name: Build and package
+        shell: pwsh
+        env:
+          STAGE_TOUR_DIR: ${{ vars.STAGE_TOUR_DIR }}
+        run: .\scripts\build-release.ps1 -Version $env:RELEASE_VERSION -OutputDir dist
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:RELEASE_TAG
+          $version = $env:RELEASE_VERSION
+          $api = $env:GITHUB_API_URL
+          $repo = $env:GITHUB_REPOSITORY
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+
+          $existing = $null
+          try {
+            $existing = Invoke-RestMethod -Method Get -Uri "$api/repos/$repo/releases/tags/$tag" -Headers $headers -ErrorAction Stop
+          } catch { }
+          if ($existing) {
+            throw "Release $tag already exists. Delete it (or bump the version) and run again."
+          }
+
+          $body = @{
+            tag_name = $tag
+            name = "Stage Tour Enhanced v$version"
+            generate_release_notes = $true
+            prerelease = $version.Contains("-")
+          } | ConvertTo-Json
+          $release = Invoke-RestMethod -Method Post -Uri "$api/repos/$repo/releases" -Headers $headers -Body $body -ContentType "application/json"
+          Write-Host "Created release $tag (id $($release.id))"
+
+          $zip = Get-ChildItem dist -Filter "StageTourEnhanced-v*.zip" | Select-Object -First 1
+          $hash = Get-ChildItem dist -Filter "*.sha256" | Select-Object -First 1
+          if (-not $zip -or -not $hash) { throw "Packaging outputs are missing from dist/." }
+
+          $uploadBase = $api -replace '^https://api\.github\.com', 'https://uploads.github.com'
+          foreach ($asset in @($zip, $hash)) {
+            $encoded = [uri]::EscapeDataString($asset.Name)
+            $type = if ($asset.Extension -eq ".zip") { "application/zip" } else { "text/plain" }
+            & curl.exe -sSf --retry 3 -X POST `
+              -H "Authorization: Bearer $env:GITHUB_TOKEN" `
+              -H "Accept: application/vnd.github+json" `
+              -H "Content-Type: $type" `
+              --data-binary "@$($asset.FullName)" `
+              "$uploadBase/repos/$repo/releases/$($release.id)/assets?name=$encoded"
+            if ($LASTEXITCODE -ne 0) { throw "Uploading $($asset.Name) failed." }
+          }
+
+          Write-Host "Published $tag with $($zip.Name)."
