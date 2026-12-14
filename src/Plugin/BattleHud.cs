@@ -142,7 +142,7 @@ namespace StageTourEnhanced
             }
         }
 
-        // ----- where things go on screen -----
+        // where things go on screen
 
         private struct Spot { public Vector2 strike, top; public float width; }
 
@@ -271,7 +271,7 @@ namespace StageTourEnhanced
             rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
         }
 
-        // ----- building the UI -----
+        // building the UI
 
         private static TMPro.TextMeshProUGUI Text(Transform parent, string name, float size, Vector2 anchorMin, Vector2 anchorMax, Vector2 offMin, Vector2 offMax, TMPro.TextAlignmentOptions align)
         {

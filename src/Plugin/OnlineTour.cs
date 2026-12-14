@@ -29,7 +29,7 @@ namespace StageTourEnhanced
         private static bool InRoom() => GlobalVariables.Social?.IsInRoom == true;
         private static bool IsHost() => GlobalVariables.Social?.IsHost == true;
 
-        // ----- leader -----
+        // leader
 
         private static void AwakePostfix(GameplayManager __instance)
         {
@@ -233,7 +233,7 @@ namespace StageTourEnhanced
             catch (Exception e) { CoopNet.Log("online tour tick: " + e.Message); _songActive = false; }
         }
 
-        // ----- member -----
+        // member
 
         private static readonly System.Collections.Generic.Dictionary<string, string> _acks = new();
 

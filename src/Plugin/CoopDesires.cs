@@ -166,7 +166,7 @@ namespace StageTourEnhanced
             _realTour = null;
         }
 
-        // ----- goals -----
+        // goals
 
         private static CampaignTrackData TrackDataFor(PlayerController pc, Kind kind)
         {
@@ -253,7 +253,7 @@ namespace StageTourEnhanced
             return list;
         }
 
-        // ----- rewards -----
+        // rewards
 
         private static void ProgressionPrefix(ref int desiresCompleted)
         {
@@ -268,7 +268,7 @@ namespace StageTourEnhanced
             catch (Exception e) { Plugin.L.LogWarning("CoopDesires rewards: " + e.Message); }
         }
 
-        // ----- HUD -----
+        // HUD
 
         private static int _frame;
 
@@ -298,7 +298,7 @@ namespace StageTourEnhanced
             catch (Exception ex) { Plugin.L.LogWarning("CoopDesires HUD: " + ex.Message); foreach (var e in _extras) e.Shown = true; }
         }
 
-        // ----- tour copy -----
+        // tour copy
 
         private static Il2CppSystem.Collections.Generic.Dictionary<string, int> CopyDict(Il2CppSystem.Collections.Generic.Dictionary<string, int> src)
         {

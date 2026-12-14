@@ -81,7 +81,7 @@ namespace StageTourEnhanced
                 postfix: postfix == null ? null : new HarmonyMethod(typeof(TourVote), postfix));
         }
 
-        // ----- who's voting -----
+        // who's voting
 
         public static bool Online
         {
@@ -140,7 +140,7 @@ namespace StageTourEnhanced
             return -1;
         }
 
-        // ----- casting votes -----
+        // casting votes
 
         private static bool Cast(string key, string label, int inst = -1)
         {
@@ -279,7 +279,7 @@ namespace StageTourEnhanced
         private static bool NextPrefix() => Cast("next", "Move on");
         private static bool StartPrefix() => Cast("start", "Start the song");
 
-        // ----- messages -----
+        // messages
 
         private static void OnMessage(string kind, JsonObject payload)
         {
@@ -327,7 +327,7 @@ namespace StageTourEnhanced
             }
         }
 
-        // ----- leader -----
+        // leader
 
         public static void Tick()
         {
@@ -611,7 +611,7 @@ namespace StageTourEnhanced
             });
         }
 
-        // ----- what the overlay shows -----
+        // what the overlay shows
 
         public static string Describe()
         {

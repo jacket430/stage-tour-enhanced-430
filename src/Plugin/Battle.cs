@@ -76,7 +76,7 @@ namespace StageTourEnhanced
         // The battle decides who loses; the game's own band-fail never ends a battle song.
         private static bool CheckBandFailedPrefix() => !_active;
 
-        // ----- start / stop -----
+        // start / stop
 
         private static void TryStart(RebirthClient.Gameplay.GameplayManager gm)
         {
@@ -160,7 +160,7 @@ namespace StageTourEnhanced
             };
         }
 
-        // ----- every frame -----
+        // every frame
 
         public static void Tick()
         {
@@ -319,7 +319,7 @@ namespace StageTourEnhanced
             try { return f.Config._WhammyProvider_k__BackingField?._currentWhammyValue ?? float.NaN; } catch { return float.NaN; }
         }
 
-        // ----- attacks -----
+        // attacks
 
         private static void GiveAttack(Fighter f)
         {
@@ -405,7 +405,7 @@ namespace StageTourEnhanced
             return lane switch { 0 => "GREEN", 1 => "RED", 2 => "YELLOW", 3 => "BLUE", 4 => "ORANGE", _ => "?" };
         }
 
-        // ----- input: Broken String swallows one fret until it's tapped 5 times -----
+        // input: Broken String swallows one fret until it's tapped 5 times
 
         private static void HookInput(bool on)
         {
